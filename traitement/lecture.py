@@ -2,7 +2,7 @@ import pandas as pd
 
 
 def lire_csv(chemin):
-    return pd.read_csv(chemin)
+        return pd.read_csv(chemin, dtype={"code_postal": str, "reference": str})
 
 
 if __name__ == "__main__":
