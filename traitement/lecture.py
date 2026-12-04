@@ -2,8 +2,7 @@ import pandas as pd
 COLONNES_NUMERIQUES = ["quantite", "prix_unitaire"]
 
 def lire_csv(chemin):
-        return pd.read_csv(chemin, dtype={"code_postal": str, "reference": str})
-
+            return pd.read_csv(chemin, dtype={"code_postal": str, "reference": str}, skip_blank_lines=False)
 def colonnes_a_convertir(df):
     resultat = []
     for col in COLONNES_NUMERIQUES:
