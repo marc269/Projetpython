@@ -13,24 +13,21 @@ CLES_RAPPORT = [
     "rejets", "appels_api", "resultats",
 ]
 
+## Écrit les deux rapports, ou aucun si les données sont incorrectes.
 def exporter_rapports(commandes, rapport):
     # export CSV
     tableau = preparer_csv(commandes)
-    if tableau is None:
+    donnees = preparer_json(rapport)
+    if tableau is None or donnees is None:
         print("Export annulé : aucun fichier écrit.")
         return
     tableau.to_csv("rapport.csv", index=False, encoding="utf-8")
-
-    # export JSON
-    donnees = {}
-    for cle in CLES_RAPPORT:
-        donnees[cle] = vers_json(rapport[cle])
 
     with open("rapport.json", "w", encoding="utf-8") as fichier:
         json.dump(donnees, fichier, ensure_ascii=False, indent=2)
         fichier.write("\n")
 
-#Vérifie les commandes et renvoie une copie prête pour le CSV, sinon renvoie None.
+#Vérifie et nettoie les commandes et renvoie une copie prête pour le CSV, si erreur renvoie None.
 def preparer_csv(commandes):
     manquantes = [col for col in COLONNES_CSV if col not in commandes.columns]
     if len(manquantes) > 0:
@@ -49,9 +46,20 @@ def preparer_csv(commandes):
 
     return tableau
 
-def vers_json(valeur):
-    # Remplace les nombres NumPy et les NaN par des valeurs que json sait écrire.
+# Vérifie le rapport et garde les clés pour le JSON, si erreur renvoie None.
+def preparer_json(rapport):
+    manquantes = [cle for cle in CLES_RAPPORT if cle not in rapport]
+    if len(manquantes) > 0:
+        print(f"Erreur export : clés absentes du rapport : {manquantes}")
+        return None
 
+    donnees = {}
+    for cle in CLES_RAPPORT:
+        donnees[cle] = vers_json(rapport[cle])
+    return donnees
+
+# Convertit les nombres NumPy et les NaN pour json.
+def vers_json(valeur):
     if isinstance(valeur, dict):
         resultat = {}
         for cle, v in valeur.items():
