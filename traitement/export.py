@@ -67,6 +67,8 @@ def vers_json(valeur):
         return resultat
     if isinstance(valeur, list):
         return [vers_json(v) for v in valeur]
+    if valeur is pd.NA:
+        return None
     if isinstance(valeur, np.integer):
         return int(valeur)
     if isinstance(valeur, float) and math.isnan(valeur):
