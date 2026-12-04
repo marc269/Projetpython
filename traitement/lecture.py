@@ -24,6 +24,9 @@ def attribuer_motifs(df):
     df.loc[ref_vide, "motif"] = "champ_vide"
     doublon = df["reference"].duplicated(keep="first") & ~ref_vide
     df.loc[doublon & df["motif"].isna(), "motif"] = "doublon"
+    autres = ["client", "ville", "code_postal", "produit", "quantite", "prix_unitaire", "date"]
+    autre_vide = df[autres].isna().any(axis=1) | (df[autres] == "").any(axis=1)
+    df.loc[autre_vide & df["motif"].isna(), "motif"] = "champ_vide"
     return df
 
 def explorer(df):
