@@ -20,7 +20,7 @@ def exporter_rapports(commandes, rapport):
         print("Export annulé : aucun fichier écrit.")
         return
 
-    # On prépare le texte du JSON avant d'écrire quoi que ce soit
+    # On prépare le texte du JSON avant d'écrire.
     try:
         texte_json = json.dumps(donnees, ensure_ascii=False, indent=2) + "\n"
     except (TypeError, ValueError) as erreur:
