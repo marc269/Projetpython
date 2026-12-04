@@ -17,6 +17,14 @@ def normaliser_texte(df):
     df["ville"] = df["ville"].str.title()
     return df
 
+def attribuer_motifs(df):
+    df = df.copy()
+    df["motif"] = None
+    ref_vide = df["reference"].isna() | (df["reference"] == "")
+    df.loc[ref_vide, "motif"] = "champ_vide"
+    doublon = df["reference"].duplicated(keep="first") & ~ref_vide
+    df.loc[doublon & df["motif"].isna(), "motif"] = "doublon"
+    return df
 
 def explorer(df):
     return {
@@ -41,4 +49,7 @@ if __name__ == "__main__":
     df_normalise = normaliser_texte(df)
     print("\nVilles différentes AVANT :", df["ville"].nunique())
     print("Villes différentes APRÈS :", df_normalise["ville"].nunique())
+    df_motifs = attribuer_motifs(df_normalise)
+    print("\nMotifs de rejet :")
+    print(df_motifs["motif"].value_counts())
     print(df.head())
