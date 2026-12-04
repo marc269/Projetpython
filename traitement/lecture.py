@@ -10,6 +10,14 @@ def colonnes_a_convertir(df):
             resultat.append(col)
     return resultat
 
+def normaliser_texte(df):
+    df = df.copy()
+    for col in df.columns:
+        df[col] = df[col].str.strip()
+    df["ville"] = df["ville"].str.title()
+    return df
+
+
 def explorer(df):
     return {
         "forme": df.shape,
@@ -30,4 +38,7 @@ if __name__ == "__main__":
     print("\nValeurs manquantes :")
     print(infos["valeurs_manquantes"])
     print("\nColonnes à convertir :", infos["colonnes_a_convertir"])
+    df_normalise = normaliser_texte(df)
+    print("\nVilles différentes AVANT :", df["ville"].nunique())
+    print("Villes différentes APRÈS :", df_normalise["ville"].nunique())
     print(df.head())
