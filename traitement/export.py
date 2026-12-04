@@ -13,19 +13,24 @@ CLES_RAPPORT = [
     "rejets", "appels_api", "resultats",
 ]
 
-## Écrit les deux rapports, ou aucun si les données sont incorrectes.
 def exporter_rapports(commandes, rapport):
-    # export CSV
     tableau = preparer_csv(commandes)
     donnees = preparer_json(rapport)
     if tableau is None or donnees is None:
         print("Export annulé : aucun fichier écrit.")
         return
-    tableau.to_csv("rapport.csv", index=False, encoding="utf-8")
 
+    # On prépare le texte du JSON avant d'écrire quoi que ce soit
+    try:
+        texte_json = json.dumps(donnees, ensure_ascii=False, indent=2) + "\n"
+    except (TypeError, ValueError) as erreur:
+        print(f"Erreur export : rapport impossible à écrire en JSON ({erreur})")
+        print("Export annulé : aucun fichier écrit.")
+        return
+
+    tableau.to_csv("rapport.csv", index=False, encoding="utf-8")
     with open("rapport.json", "w", encoding="utf-8") as fichier:
-        json.dump(donnees, fichier, ensure_ascii=False, indent=2)
-        fichier.write("\n")
+        fichier.write(texte_json)
 
 #Vérifie et nettoie les commandes et renvoie une copie prête pour le CSV, si erreur renvoie None.
 def preparer_csv(commandes):
