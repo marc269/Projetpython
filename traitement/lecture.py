@@ -9,6 +9,7 @@ def explorer(df):
         "forme": df.shape,
         "colonnes": list(df.columns),
         "types": df.dtypes,
+        "manquants": df.isna().sum(),
     }
 
 
@@ -19,4 +20,6 @@ if __name__ == "__main__":
     print("Colonnes :", infos["colonnes"])
     print("\nTypes :")
     print(infos["types"])
+    print("\nValeurs manquantes :")
+    print(infos["manquants"])
     print(df.head())
