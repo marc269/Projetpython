@@ -35,6 +35,8 @@ def supprimer_rapports():
         if os.path.exists(nom):
             os.remove(nom)
 
+def aucun_rapport_ecrit():
+    return not os.path.exists("rapport.csv") and not os.path.exists("rapport.json")
 
 def test_une_commande():
     """Test de la fiche 04 : une commande, on génère les deux fichiers puis on les relit."""
@@ -102,8 +104,27 @@ def test_api_sans_reponse_et_valeurs_manquantes():
 
     supprimer_rapports()
 
+def test_code_postal_numerique():
+    """Si le code postal arrive en nombre (6000), l'export s'arrête sans rien écrire."""
+    supprimer_rapports()
+    commandes = pd.DataFrame([commande("CMD-1", "Nice", 6000, 2, 10.0, "06", 350000)])
+    exporter_rapports(commandes, rapport_exemple())
+    assert aucun_rapport_ecrit()
+    supprimer_rapports()
+
+def test_rapport_incomplet():
+    """S'il manque une clé au rapport, l'export s'arrête sans rien écrire."""
+    supprimer_rapports()
+    commandes = pd.DataFrame([commande("CMD-1", "Nice", "06000", 2, 10.0, "06", 350000)])
+    rapport = rapport_exemple()
+    del rapport["appels_api"]
+    exporter_rapports(commandes, rapport)
+    assert aucun_rapport_ecrit()
+    supprimer_rapports()
 
 if __name__ == "__main__":
     test_une_commande()
     test_api_sans_reponse_et_valeurs_manquantes()
+    test_code_postal_numerique()
+    test_rapport_incomplet()
     print("Tous les tests de l'export passent.")
