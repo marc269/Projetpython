@@ -122,9 +122,20 @@ def test_rapport_incomplet():
     assert aucun_rapport_ecrit()
     supprimer_rapports()
 
+def test_valeur_impossible_en_json():
+    #Si le rapport contient une valeur que json ne sait pas écrire, l'export s'arrête sans rien écrire
+    supprimer_rapports()
+    commandes = pd.DataFrame([commande("CMD-1", "Nice", "06000", 2, 10.0, "06", 350000)])
+    rapport = rapport_exemple()
+    rapport["resultats"] = {"villes": {"Nice", "Lyon"}}
+    exporter_rapports(commandes, rapport)
+    assert aucun_rapport_ecrit()
+    supprimer_rapports()
+
 if __name__ == "__main__":
     test_une_commande()
     test_api_sans_reponse_et_valeurs_manquantes()
     test_code_postal_numerique()
     test_rapport_incomplet()
+    test_valeur_impossible_en_json()
     print("Tous les tests de l'export passent.")
