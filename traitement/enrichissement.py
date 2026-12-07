@@ -16,9 +16,10 @@ def appeler_api(code_postal):
     }
     try:
         reponse = requests.get(API_URL, params=parametres, timeout=DELAI_ATTENTE)
-        if reponse.status_code != 200:
+        if reponse.status_code == 200:
+            communes = reponse.json()
+        else:
             return None
-        communes = reponse.json()
     except (requests.RequestException, ValueError):
         return None
 
