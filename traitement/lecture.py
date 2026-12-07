@@ -28,7 +28,11 @@ def attribuer_motifs(df):
     autre_vide = df[autres].isna().any(axis=1) | (df[autres] == "").any(axis=1)
     df.loc[autre_vide & df["motif"].isna(), "motif"] = "champ_vide"
     cp_faux = ~df["code_postal"].str.fullmatch(r"\d{5}", na=False)
-    df.loc[cp_faux & df["motif"].isna(), "motif"] = "code_postal_faux"
+    df.loc[cp_faux & df["motif"].isna(), "motif"] = "code_postal"
+    quantite = pd.to_numeric(df["quantite"], errors="coerce")
+    prix = pd.to_numeric(df["prix_unitaire"], errors="coerce")
+    illisible = quantite.isna() | prix.isna()
+    df.loc[illisible & df["motif"].isna(), "motif"] = "valeur_illisible"
     return df
 
 def explorer(df):
