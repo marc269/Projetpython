@@ -1,0 +1,4 @@
+reference,client,ville,code_postal,produit,quantite,prix_unitaire,date
+CMD-1,Alice Martin,Nice,06000,Casque audio,2,10.00,2026-01-10
+CMD-1,Alice Martin,Nice,06000,Casque audio,2,10.00,2026-01-10
+CMD-2,Paul Durand,Lyon,69001,Souris,0,15.00,2026-01-11

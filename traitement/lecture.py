@@ -14,7 +14,8 @@ def colonnes_a_convertir(df):
 def normaliser_texte(df):
     df = df.copy()
     for col in df.columns:
-        df[col] = df[col].str.strip()
+        if not pd.api.types.is_numeric_dtype(df[col]):
+            df[col] = df[col].str.strip()
     df["ville"] = df["ville"].str.title()
     return df
 
