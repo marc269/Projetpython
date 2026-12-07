@@ -27,6 +27,8 @@ def attribuer_motifs(df):
     autres = ["client", "ville", "code_postal", "produit", "quantite", "prix_unitaire", "date"]
     autre_vide = df[autres].isna().any(axis=1) | (df[autres] == "").any(axis=1)
     df.loc[autre_vide & df["motif"].isna(), "motif"] = "champ_vide"
+    cp_faux = ~df["code_postal"].str.fullmatch(r"\d{5}", na=False)
+    df.loc[cp_faux & df["motif"].isna(), "motif"] = "code_postal_faux"
     return df
 
 def explorer(df):
