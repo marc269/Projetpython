@@ -47,21 +47,25 @@ def explorer(df):
         "colonnes_a_convertir": colonnes_a_convertir(df),
     }
 
+def lire_et_nettoyer(chemin_csv):
+    df = lire_csv(chemin_csv)
+    exploration = explorer(df)
+    lignes_lues = len(df)
+    df = normaliser_texte(df)
+    df = attribuer_motifs(df)
+    rejets = df["motif"].value_counts().to_dict()
+    commandes = df[df["motif"].isna()].drop(columns="motif").copy()
+    commandes["quantite"] = pd.to_numeric(commandes["quantite"])
+    commandes["prix_unitaire"] = pd.to_numeric(commandes["prix_unitaire"])
+    commandes["total"] = commandes["quantite"] * commandes["prix_unitaire"]
+    return commandes, exploration, lignes_lues, rejets
 
 if __name__ == "__main__":
-    df = lire_csv("1_commandes.csv")
-    infos = explorer(df)
-    print("Forme :", infos["forme"])
-    print("Colonnes :", infos["colonnes"])
-    print("\nTypes :")
-    print(infos["types"])
-    print("\nValeurs manquantes :")
-    print(infos["valeurs_manquantes"])
-    print("\nColonnes à convertir :", infos["colonnes_a_convertir"])
-    df_normalise = normaliser_texte(df)
-    print("\nVilles différentes AVANT :", df["ville"].nunique())
-    print("Villes différentes APRÈS :", df_normalise["ville"].nunique())
-    df_motifs = attribuer_motifs(df_normalise)
-    print("\nMotifs de rejet :")
-    print(df_motifs["motif"].value_counts())
-    print(df.head())
+    commandes, exploration, lignes_lues, rejets = lire_et_nettoyer("1_commandes.csv")
+    print("Forme :", exploration["forme"])
+    print("Colonnes à convertir :", exploration["colonnes_a_convertir"])
+    print("Lignes lues :", lignes_lues)
+    print("Lignes retenues :", len(commandes))
+    print("Rejets par motif :", rejets)
+    print("Bilan cohérent :", lignes_lues == len(commandes) + sum(rejets.values()))
+    print(commandes.head())
