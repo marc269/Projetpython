@@ -1,34 +1,31 @@
 """Fonctions d'enrichissement géographique des commandes."""
-import json
 import unicodedata
+
 import pandas as pd
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
-from urllib.request import urlopen
+import requests
 
 API_URL = "https://geo.api.gouv.fr/communes"
 DELAI_ATTENTE = 5
 
+
 def appeler_api(code_postal):
     """Retourne les communes du code postal, ou None si l'appel échoue."""
-    parametres = urlencode({
+    parametres = {
         "codePostal": str(code_postal),
         "fields": "nom,codeDepartement,population",
-    })
-    url = f"{API_URL}?{parametres}"
+    }
     try:
-        with urlopen(url, timeout=DELAI_ATTENTE) as reponse:
-            if reponse.status != 200:
-                return None
-            contenu = reponse.read()
-        if not contenu.strip():
+        reponse = requests.get(API_URL, params=parametres, timeout=DELAI_ATTENTE)
+        if reponse.status_code != 200:
             return None
-        communes = json.loads(contenu)
-    except (HTTPError, URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError):
+        communes = reponse.json()
+    except (requests.RequestException, ValueError):
         return None
+
     if not isinstance(communes, list) or not communes:
         return None
     return communes
+
 
 def enrichir_commandes(commandes):
     """Ajoute departement et population, et renvoie le nombre de tentatives API."""
