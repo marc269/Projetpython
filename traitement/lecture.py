@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 COLONNES_NUMERIQUES = ["quantite", "prix_unitaire"]
 
 def lire_csv(chemin):
@@ -33,6 +34,8 @@ def attribuer_motifs(df):
     prix = pd.to_numeric(df["prix_unitaire"], errors="coerce")
     illisible = quantite.isna() | prix.isna()
     df.loc[illisible & df["motif"].isna(), "motif"] = "valeur_illisible"
+    aberrante = ~np.isfinite(quantite) | ~np.isfinite(prix) | (quantite <= 0) | (prix <= 0)
+    df.loc[aberrante & df["motif"].isna(), "motif"] = "valeur_aberrante"
     return df
 
 def explorer(df):
