@@ -62,7 +62,7 @@ def lire_et_nettoyer(chemin_csv):
     return commandes, exploration, lignes_lues, rejets
 
 if __name__ == "__main__":
-    commandes, exploration, lignes_lues, rejets = lire_et_nettoyer("1_commandes.csv")
+    commandes, exploration, lignes_lues, rejets = lire_et_nettoyer("donnees.csv")
     print("Forme :", exploration["forme"])
     print("Colonnes à convertir :", exploration["colonnes_a_convertir"])
     print("Lignes lues :", lignes_lues)
