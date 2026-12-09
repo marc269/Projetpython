@@ -1,0 +1,73 @@
+"""Fonctions d'enrichissement géographique des commandes."""
+import unicodedata
+
+import pandas as pd
+import requests
+
+API_URL = "https://geo.api.gouv.fr/communes"
+DELAI_ATTENTE = 5
+
+
+def appeler_api(code_postal):
+    """Retourne les communes du code postal, ou None si l'appel échoue."""
+    parametres = {
+        "codePostal": str(code_postal),
+        "fields": "nom,codeDepartement,population",
+    }
+    try:
+        reponse = requests.get(API_URL, params=parametres, timeout=DELAI_ATTENTE)
+        if reponse.status_code == 200:
+            communes = reponse.json()
+        else:
+            return None
+    except (requests.RequestException, ValueError):
+        return None
+
+    if not isinstance(communes, list) or not communes:
+        return None
+    return communes
+
+
+def enrichir_commandes(commandes):
+    """Ajoute departement et population, et renvoie le nombre de tentatives API."""
+    enrichies = commandes.copy()
+    cache = {}
+    appels_api = 0
+    for code_postal in enrichies["code_postal"].dropna():
+        code_postal = str(code_postal).strip()
+        if code_postal and code_postal not in cache:
+            cache[code_postal] = appeler_api(code_postal)
+            appels_api += 1
+
+    def normaliser(nom):
+        if pd.isna(nom):
+            return ""
+        texte = unicodedata.normalize("NFKD", str(nom)).casefold()
+        texte = "".join(c if c.isalnum() else " " for c in texte
+                        if not unicodedata.combining(c))
+        return " ".join(texte.split())
+
+    departements, populations = [], []
+    for code_postal, ville in zip(enrichies["code_postal"], enrichies["ville"]):
+        commune = None
+        if not pd.isna(code_postal):
+            communes = cache.get(str(code_postal).strip()) or []
+            if len(communes) == 1:
+                commune = communes[0]
+            elif communes:
+                nom_ville = normaliser(ville)
+                matches = [c for c in communes if isinstance(c, dict) and nom_ville
+                           and normaliser(c.get("nom")) == nom_ville]
+                if len(matches) == 1:
+                    commune = matches[0]
+        if isinstance(commune, dict):
+            departement = commune.get("codeDepartement")
+            population = commune.get("population")
+            departements.append(None if pd.isna(departement) else str(departement))
+            populations.append(None if pd.isna(population) else population)
+        else:
+            departements.append(None)
+            populations.append(None)
+    enrichies["departement"] = departements
+    enrichies["population"] = populations
+    return enrichies, appels_api
